@@ -28,11 +28,20 @@ const pool = connectionUrl
       keepAliveInitialDelay: 0
     });
 
-// Verify connection
+// Verify connection & ensure incremental schema migrations
 (async () => {
   try {
     const connection = await pool.getConnection();
     console.log("🚀 MySQL Database connected successfully to:", dbName);
+    try {
+      const [cols] = await connection.query("SHOW COLUMNS FROM customers LIKE 'password_hash'");
+      if (cols.length === 0) {
+        await connection.query("ALTER TABLE customers ADD COLUMN password_hash VARCHAR(255) NULL AFTER address");
+        console.log("✅ Added password_hash column to customers table.");
+      }
+    } catch (migrationErr) {
+      // Ignore if customers table hasn't been created yet (before init-db)
+    }
     connection.release();
   } catch (error) {
     console.error("❌ MySQL Connection Failed:", error.message);

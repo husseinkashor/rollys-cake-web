@@ -9,6 +9,7 @@ import CustomOrder from "./pages/custom-order/CustomOrder.jsx";
 import About from "./pages/about/About.jsx";
 import Contact from "./pages/contact/Contact.jsx";
 import TrackOrder from "./pages/track-order/TrackOrder.jsx";
+import CustomerAccount from "./pages/account/CustomerAccount.jsx";
 import AdminDashboard from "./pages/admin/AdminDashboard.jsx";
 
 function ScrollToTop() {
@@ -37,6 +38,7 @@ export default function App() {
           <Route path="/gallery" element={<Gallery />} />
           <Route path="/custom-order" element={<CustomOrder />} />
           <Route path="/track-order" element={<TrackOrder />} />
+          <Route path="/account" element={<CustomerAccount />} />
           <Route path="/about" element={<About />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="/admin" element={<AdminDashboard />} />

@@ -6,6 +6,7 @@ import path from "path";
 import { fileURLToPath } from "url";
 import publicRoutes from "./routes/public.js";
 import adminRoutes from "./routes/admin.js";
+import customerRoutes from "./routes/customer.js";
 
 dotenv.config();
 
@@ -45,6 +46,7 @@ app.get("/api/health", (req, res) => {
 
 // Mount Routes
 app.use("/api", publicRoutes);
+app.use("/api/customer", customerRoutes);
 app.use("/api/admin", adminRoutes);
 
 // Serve built React frontend in production (when dist/ exists)

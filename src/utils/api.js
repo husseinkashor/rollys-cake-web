@@ -26,6 +26,17 @@ function getHeaders(secured = false) {
   return headers;
 }
 
+function getCustomerHeaders() {
+  const headers = {
+    "Content-Type": "application/json",
+  };
+  const token = localStorage.getItem("rollys_customer_token");
+  if (token) {
+    headers["Authorization"] = `Bearer ${token}`;
+  }
+  return headers;
+}
+
 // Helper to handle response
 async function handleResponse(response) {
   const data = await response.json();
@@ -409,6 +420,119 @@ export const api = {
     const res = await fetch(`${API_BASE}/admin/messages/${id}`, {
       method: "DELETE",
       headers: getHeaders(true),
+    });
+    return handleResponse(res);
+  },
+
+  // Admin Users & Password
+  async fetchAdminUsers() {
+    const res = await fetch(`${API_BASE}/admin/admins`, {
+      headers: getHeaders(true),
+    });
+    return handleResponse(res);
+  },
+
+  async createAdminUser(adminData) {
+    const res = await fetch(`${API_BASE}/admin/admins`, {
+      method: "POST",
+      headers: getHeaders(true),
+      body: JSON.stringify(adminData),
+    });
+    return handleResponse(res);
+  },
+
+  async deleteAdminUser(id) {
+    const res = await fetch(`${API_BASE}/admin/admins/${id}`, {
+      method: "DELETE",
+      headers: getHeaders(true),
+    });
+    return handleResponse(res);
+  },
+
+  async changeAdminPassword(currentPassword, newPassword) {
+    const res = await fetch(`${API_BASE}/admin/change-password`, {
+      method: "PATCH",
+      headers: getHeaders(true),
+      body: JSON.stringify({ currentPassword, newPassword }),
+    });
+    return handleResponse(res);
+  },
+
+  // ==========================================
+  // CUSTOMER ACCOUNT APIS
+  // ==========================================
+
+  getCustomerUser() {
+    try {
+      const raw = localStorage.getItem("rollys_customer_user");
+      const token = localStorage.getItem("rollys_customer_token");
+      if (!raw || !token) return null;
+      return JSON.parse(raw);
+    } catch {
+      return null;
+    }
+  },
+
+  async customerRegister(payload) {
+    const res = await fetch(`${API_BASE}/customer/register`, {
+      method: "POST",
+      headers: getHeaders(),
+      body: JSON.stringify(payload),
+    });
+    const data = await handleResponse(res);
+    if (data.success && data.token) {
+      localStorage.setItem("rollys_customer_token", data.token);
+      localStorage.setItem("rollys_customer_user", JSON.stringify(data.customer));
+    }
+    return data;
+  },
+
+  async customerLogin(identifier, password) {
+    const res = await fetch(`${API_BASE}/customer/login`, {
+      method: "POST",
+      headers: getHeaders(),
+      body: JSON.stringify({ identifier, password }),
+    });
+    const data = await handleResponse(res);
+    if (data.success && data.token) {
+      localStorage.setItem("rollys_customer_token", data.token);
+      localStorage.setItem("rollys_customer_user", JSON.stringify(data.customer));
+    }
+    return data;
+  },
+
+  customerLogout() {
+    localStorage.removeItem("rollys_customer_token");
+    localStorage.removeItem("rollys_customer_user");
+  },
+
+  async fetchCustomerProfile() {
+    const res = await fetch(`${API_BASE}/customer/me`, {
+      headers: getCustomerHeaders(),
+    });
+    const data = await handleResponse(res);
+    if (data.success && data.customer) {
+      localStorage.setItem("rollys_customer_user", JSON.stringify(data.customer));
+    }
+    return data;
+  },
+
+  async updateCustomerProfile(payload) {
+    const res = await fetch(`${API_BASE}/customer/me`, {
+      method: "PUT",
+      headers: getCustomerHeaders(),
+      body: JSON.stringify(payload),
+    });
+    const data = await handleResponse(res);
+    if (data.success && data.customer) {
+      localStorage.setItem("rollys_customer_user", JSON.stringify(data.customer));
+    }
+    return data;
+  },
+
+  async fetchCustomerOrders() {
+    const res = await fetch(`${API_BASE}/customer/orders`, {
+      headers: getCustomerHeaders(),
     });
     return handleResponse(res);
   }

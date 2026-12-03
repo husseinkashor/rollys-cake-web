@@ -7,7 +7,8 @@ import {
   getAdminPriceOptions, createPriceOption, updatePriceOption, deletePriceOption,
   getAdminGalleryImages, createGalleryImage, updateGalleryImage, deleteGalleryImage,
   getAdminAddons, createAddon, updateAddon, deleteAddon,
-  getContactMessages, markMessageRead, deleteMessage, getCustomers
+  getContactMessages, markMessageRead, deleteMessage, getCustomers,
+  getAdminUsers, createAdminUser, deleteAdminUser, changeAdminPassword
 } from "../controllers/adminController.js";
 import { authenticateAdmin } from "../middleware/auth.js";
 
@@ -69,5 +70,11 @@ router.delete("/messages/:id", deleteMessage);
 
 // I. Customers Info
 router.get("/customers", getCustomers);
+
+// J. Admin Users & Password Management
+router.get("/admins", getAdminUsers);
+router.post("/admins", createAdminUser);
+router.delete("/admins/:id", deleteAdminUser);
+router.patch("/change-password", changeAdminPassword);
 
 export default router;

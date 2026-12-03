@@ -10,6 +10,7 @@ const footerLinks = [
   { to: "/gallery", label: "المعرض" },
   { to: "/custom-order", label: "طلب مخصوص" },
   { to: "/track-order", label: "تتبع طلبك" },
+  { to: "/account", label: "حسابي وطلباتي" },
   { to: "/contact", label: "تواصل" },
   { to: "/admin", label: "لوحة الإشراف" },
 ];

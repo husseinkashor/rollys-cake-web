@@ -27,12 +27,18 @@ const initialForm = {
 
 export default function OrderForm() {
   const [searchParams] = useSearchParams();
-  const [form, setForm] = useState(() => ({
-    ...initialForm,
-    productType: searchParams.get("type") || initialForm.productType,
-    quantity: searchParams.get("quantity") || initialForm.quantity,
-    theme: searchParams.get("theme") || "",
-  }));
+  const [form, setForm] = useState(() => {
+    const loggedCustomer = api.getCustomerUser();
+    return {
+      ...initialForm,
+      name: loggedCustomer?.full_name || "",
+      phone: loggedCustomer?.phone || "",
+      address: loggedCustomer?.address || "",
+      productType: searchParams.get("type") || initialForm.productType,
+      quantity: searchParams.get("quantity") || initialForm.quantity,
+      theme: searchParams.get("theme") || "",
+    };
+  });
   const [referenceFileName, setReferenceFileName] = useState("");
   const [referenceImageUrl, setReferenceImageUrl] = useState("");
   const [uploadingImage, setUploadingImage] = useState(false);

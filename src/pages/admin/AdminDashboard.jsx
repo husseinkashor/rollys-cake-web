@@ -109,6 +109,10 @@ export default function AdminDashboard() {
   const [gallery, setGallery] = useState([]);
   const [messages, setMessages] = useState([]);
   const [customers, setCustomers] = useState([]);
+  const [adminUsers, setAdminUsers] = useState([]);
+  const [newAdminForm, setNewAdminForm] = useState({ full_name: "", email: "", password: "", role: "admin" });
+  const [passwordForm, setPasswordForm] = useState({ currentPassword: "", newPassword: "" });
+  const [adminActionMsg, setAdminActionMsg] = useState("");
   const [stats, setStats] = useState({ total: 0, pending: 0, preparing: 0, completed: 0, revenue: 0 });
 
   // Navigation and filtering
@@ -196,6 +200,12 @@ export default function AdminDashboard() {
       const custRes = await api.fetchAdminCustomers();
       if (custRes.success && custRes.customers) {
         setCustomers(custRes.customers);
+      }
+
+      // 10. Admin Users
+      const adminsRes = await api.fetchAdminUsers();
+      if (adminsRes.success && adminsRes.admins) {
+        setAdminUsers(adminsRes.admins);
       }
 
     } catch (err) {
@@ -424,6 +434,7 @@ export default function AdminDashboard() {
     { id: "gallery", label: "معرض الصور", icon: ImageIcon },
     { id: "messages", label: "الرسائل الاستفسارية", icon: Mail, badge: messages.filter(m => !m.is_read).length > 0 ? messages.filter(m => !m.is_read).length : null },
     { id: "customers", label: "قائمة العملاء", icon: Users },
+    { id: "admins", label: "حسابات الإدارة", icon: Lock },
   ];
 
   if (!isAuthenticated) {
@@ -569,6 +580,7 @@ export default function AdminDashboard() {
               {activeMenu === "gallery" && "معرض صور التصميمات"}
               {activeMenu === "messages" && "الرسائل الواردة والاستفسارات"}
               {activeMenu === "customers" && "سجل العملاء النشطين"}
+              {activeMenu === "admins" && "إدارة حسابات المشرفين وكلمة المرور"}
             </h2>
             <p className="text-xs font-bold text-cocoa/50 mt-1">تحديث وتعديل فوري متصل مباشرة بقاعدة البيانات</p>
           </div>
@@ -1355,6 +1367,195 @@ export default function AdminDashboard() {
                         <td colSpan="6" className="text-center py-8 text-cocoa/40">لا يوجد عملاء مسجلين في النظام.</td>
                       </tr>
                     )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* 10. ADMINS & PASSWORD MANAGEMENT TAB */}
+        {activeMenu === "admins" && (
+          <div className="space-y-6 animate-fade-in">
+            {adminActionMsg && (
+              <div className="rounded-xl border border-blush-200 bg-blush-50 p-4 text-sm font-bold text-cocoa">
+                {adminActionMsg}
+              </div>
+            )}
+
+            <div className="grid gap-6 lg:grid-cols-2">
+              {/* Change Own Password */}
+              <div className="rounded-2xl border border-white bg-white/85 p-6 shadow-soft text-right">
+                <h3 className="mb-4 text-lg font-extrabold text-cocoa flex items-center gap-2">
+                  <Lock size={18} className="text-blush-500" /> تغيير كلمة المرور الخاصة بك
+                </h3>
+                <form
+                  onSubmit={async (e) => {
+                    e.preventDefault();
+                    setAdminActionMsg("");
+                    try {
+                      const res = await api.changeAdminPassword(passwordForm.currentPassword, passwordForm.newPassword);
+                      setAdminActionMsg(res.message || "تم تغيير كلمة المرور بنجاح!");
+                      setPasswordForm({ currentPassword: "", newPassword: "" });
+                    } catch (err) {
+                      setAdminActionMsg(err.message);
+                    }
+                  }}
+                  className="space-y-4"
+                >
+                  <div>
+                    <label className="block text-xs font-black text-cocoa/75 mb-1">كلمة المرور الحالية</label>
+                    <input
+                      type="password"
+                      required
+                      className="w-full rounded-xl border border-blush-100 bg-cream/40 px-4 py-2.5 text-sm font-bold"
+                      value={passwordForm.currentPassword}
+                      onChange={(e) => setPasswordForm({ ...passwordForm, currentPassword: e.target.value })}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-black text-cocoa/75 mb-1">كلمة المرور الجديدة (6 أحرف على الأقل)</label>
+                    <input
+                      type="password"
+                      required
+                      minLength={6}
+                      className="w-full rounded-xl border border-blush-100 bg-cream/40 px-4 py-2.5 text-sm font-bold"
+                      value={passwordForm.newPassword}
+                      onChange={(e) => setPasswordForm({ ...passwordForm, newPassword: e.target.value })}
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    className="rounded-full bg-cocoa px-6 py-2.5 text-xs font-extrabold text-white transition hover:bg-blush-500"
+                  >
+                    تحديث كلمة المرور
+                  </button>
+                </form>
+              </div>
+
+              {/* Add New Admin (super_admin only) */}
+              {adminUser?.role === "super_admin" && (
+                <div className="rounded-2xl border border-white bg-white/85 p-6 shadow-soft text-right">
+                  <h3 className="mb-4 text-lg font-extrabold text-cocoa flex items-center gap-2">
+                    <Plus size={18} className="text-blush-500" /> إضافة حساب مشرف جديد
+                  </h3>
+                  <form
+                    onSubmit={async (e) => {
+                      e.preventDefault();
+                      setAdminActionMsg("");
+                      try {
+                        const res = await api.createAdminUser(newAdminForm);
+                        setAdminActionMsg(res.message || "تم إضافة المشرف بنجاح!");
+                        setNewAdminForm({ full_name: "", email: "", password: "", role: "admin" });
+                        loadAllData();
+                      } catch (err) {
+                        setAdminActionMsg(err.message);
+                      }
+                    }}
+                    className="space-y-3"
+                  >
+                    <div>
+                      <label className="block text-xs font-black text-cocoa/75 mb-1">الاسم</label>
+                      <input
+                        type="text"
+                        required
+                        className="w-full rounded-xl border border-blush-100 bg-cream/40 px-4 py-2 text-sm font-bold"
+                        value={newAdminForm.full_name}
+                        onChange={(e) => setNewAdminForm({ ...newAdminForm, full_name: e.target.value })}
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-black text-cocoa/75 mb-1">البريد الإلكتروني</label>
+                      <input
+                        type="email"
+                        required
+                        className="w-full rounded-xl border border-blush-100 bg-cream/40 px-4 py-2 text-sm font-bold text-left font-mono"
+                        value={newAdminForm.email}
+                        onChange={(e) => setNewAdminForm({ ...newAdminForm, email: e.target.value })}
+                      />
+                    </div>
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <label className="block text-xs font-black text-cocoa/75 mb-1">كلمة المرور</label>
+                        <input
+                          type="password"
+                          required
+                          minLength={6}
+                          className="w-full rounded-xl border border-blush-100 bg-cream/40 px-4 py-2 text-sm font-bold"
+                          value={newAdminForm.password}
+                          onChange={(e) => setNewAdminForm({ ...newAdminForm, password: e.target.value })}
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-black text-cocoa/75 mb-1">الصلاحية</label>
+                        <select
+                          className="w-full rounded-xl border border-blush-100 bg-cream/40 px-3 py-2 text-sm font-bold"
+                          value={newAdminForm.role}
+                          onChange={(e) => setNewAdminForm({ ...newAdminForm, role: e.target.value })}
+                        >
+                          <option value="admin">مشرف (Admin)</option>
+                          <option value="super_admin">مشرف عام (Super Admin)</option>
+                        </select>
+                      </div>
+                    </div>
+                    <button
+                      type="submit"
+                      className="rounded-full bg-blush-500 px-6 py-2.5 text-xs font-extrabold text-white transition hover:bg-cocoa"
+                    >
+                      إنشاء حساب المشرف
+                    </button>
+                  </form>
+                </div>
+              )}
+            </div>
+
+            {/* Admins List Table */}
+            <div className="rounded-2xl border border-white bg-white/80 shadow-soft overflow-hidden">
+              <div className="overflow-x-auto">
+                <table className="w-full text-right border-collapse">
+                  <thead>
+                    <tr className="bg-blush-50/50 border-b border-blush-100 text-xs font-black text-cocoa/60">
+                      <th className="px-6 py-4">الاسم</th>
+                      <th className="px-6 py-4">البريد الإلكتروني</th>
+                      <th className="px-6 py-4">الصلاحية</th>
+                      <th className="px-6 py-4">تاريخ الإنشاء</th>
+                      <th className="px-6 py-4 text-center">إجراء</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-blush-100 text-sm font-medium text-cocoa/80">
+                    {adminUsers.map((a) => (
+                      <tr key={a.admin_id} className="hover:bg-blush-50/20">
+                        <td className="px-6 py-4 font-extrabold text-cocoa">{a.full_name}</td>
+                        <td className="px-6 py-4 font-mono text-xs">{a.email}</td>
+                        <td className="px-6 py-4">
+                          <span className="rounded-full bg-blush-100 px-3 py-1 text-xs font-extrabold text-blush-600">
+                            {a.role === "super_admin" ? "مشرف عام" : "مشرف"}
+                          </span>
+                        </td>
+                        <td className="px-6 py-4 text-xs text-cocoa/50">{formatDate(a.created_at)}</td>
+                        <td className="px-6 py-4 text-center">
+                          {adminUser?.role === "super_admin" && a.admin_id !== adminUser?.admin_id ? (
+                            <button
+                              onClick={async () => {
+                                try {
+                                  const res = await api.deleteAdminUser(a.admin_id);
+                                  setAdminActionMsg(res.message);
+                                  loadAllData();
+                                } catch (err) {
+                                  setAdminActionMsg(err.message);
+                                }
+                              }}
+                              className="p-1.5 rounded-full hover:bg-rose-50 text-rose-500"
+                              title="حذف المشرف"
+                            >
+                              <Trash2 size={16} />
+                            </button>
+                          ) : (
+                            <span className="text-xs text-cocoa/40">—</span>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
                   </tbody>
                 </table>
               </div>

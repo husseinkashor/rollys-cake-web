@@ -10,6 +10,7 @@ const navLinks = [
   { to: "/gallery", label: "المعرض" },
   { to: "/custom-order", label: "طلب مخصوص" },
   { to: "/track-order", label: "تتبع طلبك" },
+  { to: "/account", label: "حسابي" },
   { to: "/about", label: "عن Rolly’s" },
   { to: "/contact", label: "تواصل" },
 ];

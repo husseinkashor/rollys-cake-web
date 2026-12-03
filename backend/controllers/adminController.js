@@ -1,4 +1,5 @@
 import db from "../db.js";
+import bcrypt from "bcryptjs";
 
 // ==========================================
 // ORDERS MANAGEMENT
@@ -538,5 +539,91 @@ export async function getCustomers(req, res) {
   } catch (error) {
     console.error("Get Customers Error:", error);
     return res.status(500).json({ success: false, message: "حدث خطأ أثناء تحميل قائمة العملاء." });
+  }
+}
+
+// ==========================================
+// ADMIN USERS & PASSWORD MANAGEMENT
+// ==========================================
+
+export async function getAdminUsers(req, res) {
+  try {
+    const [rows] = await db.execute(
+      "SELECT admin_id, full_name, email, role, created_at FROM admins ORDER BY admin_id ASC"
+    );
+    return res.json({ success: true, admins: rows });
+  } catch (error) {
+    console.error("Get Admins Error:", error);
+    return res.status(500).json({ success: false, message: "حدث خطأ أثناء تحميل قائمة المشرفين." });
+  }
+}
+
+export async function createAdminUser(req, res) {
+  if (req.admin.role !== "super_admin") {
+    return res.status(403).json({ success: false, message: "هذه الصلاحية متاحة للمشرف العام فقط." });
+  }
+  const { full_name, email, password, role } = req.body;
+  if (!full_name || !email || !password) {
+    return res.status(400).json({ success: false, message: "يرجى إدخال الاسم والبريد الإلكتروني وكلمة المرور." });
+  }
+  if (password.length < 6) {
+    return res.status(400).json({ success: false, message: "كلمة المرور يجب أن تكون 6 أحرف على الأقل." });
+  }
+
+  try {
+    const [existing] = await db.execute("SELECT admin_id FROM admins WHERE email = ? LIMIT 1", [email.trim()]);
+    if (existing.length > 0) {
+      return res.status(409).json({ success: false, message: "هذا البريد الإلكتروني مسجل لمشرف آخر بالفعل." });
+    }
+    const hash = await bcrypt.hash(password, 10);
+    const assignedRole = role === "super_admin" ? "super_admin" : "admin";
+    await db.execute(
+      "INSERT INTO admins (full_name, email, password_hash, role) VALUES (?, ?, ?, ?)",
+      [full_name.trim(), email.trim(), hash, assignedRole]
+    );
+    return res.status(201).json({ success: true, message: "تم إضافة المشرف بنجاح!" });
+  } catch (error) {
+    console.error("Create Admin Error:", error);
+    return res.status(500).json({ success: false, message: "حدث خطأ أثناء إضافة المشرف." });
+  }
+}
+
+export async function deleteAdminUser(req, res) {
+  if (req.admin.role !== "super_admin") {
+    return res.status(403).json({ success: false, message: "هذه الصلاحية متاحة للمشرف العام فقط." });
+  }
+  const targetId = parseInt(req.params.id, 10);
+  if (targetId === req.admin.admin_id) {
+    return res.status(400).json({ success: false, message: "لا يمكنك حذف حسابك الشخصي أثناء تسجيل الدخول." });
+  }
+  try {
+    await db.execute("DELETE FROM admins WHERE admin_id = ?", [targetId]);
+    return res.json({ success: true, message: "تم حذف المشرف بنجاح!" });
+  } catch (error) {
+    console.error("Delete Admin Error:", error);
+    return res.status(500).json({ success: false, message: "حدث خطأ أثناء حذف المشرف." });
+  }
+}
+
+export async function changeAdminPassword(req, res) {
+  const { currentPassword, newPassword } = req.body;
+  if (!currentPassword || !newPassword || newPassword.length < 6) {
+    return res.status(400).json({ success: false, message: "يرجى إدخال كلمة المرور الحالية وكلمة مرور جديدة (6 أحرف على الأقل)." });
+  }
+  try {
+    const [rows] = await db.execute("SELECT password_hash FROM admins WHERE admin_id = ? LIMIT 1", [req.admin.admin_id]);
+    if (rows.length === 0) {
+      return res.status(404).json({ success: false, message: "الحساب غير موجود." });
+    }
+    const valid = await bcrypt.compare(currentPassword, rows[0].password_hash);
+    if (!valid) {
+      return res.status(401).json({ success: false, message: "كلمة المرور الحالية غير صحيحة." });
+    }
+    const newHash = await bcrypt.hash(newPassword, 10);
+    await db.execute("UPDATE admins SET password_hash = ? WHERE admin_id = ?", [newHash, req.admin.admin_id]);
+    return res.json({ success: true, message: "تم تغيير كلمة المرور بنجاح!" });
+  } catch (error) {
+    console.error("Change Admin Password Error:", error);
+    return res.status(500).json({ success: false, message: "حدث خطأ أثناء تغيير كلمة المرور." });
   }
 }
