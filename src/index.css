@@ -1,0 +1,138 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color: #5b3f35;
+  background: #fff8ee;
+  font-family: "Tajawal", system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  min-width: 320px;
+  margin: 0;
+  background:
+    linear-gradient(180deg, rgba(255, 247, 249, 0.96), rgba(255, 248, 238, 0.98)),
+    #fff8ee;
+}
+
+body,
+button,
+input,
+select,
+textarea {
+  font-family: "Tajawal", system-ui, sans-serif;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img {
+  display: block;
+}
+
+::selection {
+  color: #5b3f35;
+  background: #f7c8d8;
+}
+
+.container-page {
+  width: min(1180px, calc(100% - 32px));
+  margin-inline: auto;
+}
+
+.focus-ring {
+  outline: none;
+}
+
+.focus-ring:focus-visible {
+  box-shadow: 0 0 0 4px rgba(207, 95, 137, 0.22);
+}
+
+.soft-grid {
+  background-image:
+    linear-gradient(rgba(207, 95, 137, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(207, 95, 137, 0.06) 1px, transparent 1px);
+  background-size: 34px 34px;
+}
+
+.hero-mask::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(91, 63, 53, 0.76), rgba(91, 63, 53, 0.44), rgba(91, 63, 53, 0.2)),
+    linear-gradient(0deg, rgba(255, 248, 238, 0.18), rgba(255, 248, 238, 0.04));
+  z-index: 0;
+}
+
+.hero-mask > * {
+  position: relative;
+  z-index: 1;
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+/* Premium micro-interactions & floating animations */
+@keyframes pulse-whatsapp {
+  0%, 100% {
+    box-shadow: 0 10px 26px rgba(91, 63, 53, 0.16);
+    transform: scale(1);
+  }
+  50% {
+    box-shadow: 0 0 0 14px rgba(37, 211, 102, 0), 0 10px 26px rgba(91, 63, 53, 0.16);
+    transform: scale(1.05);
+  }
+}
+
+.fixed.bottom-5.left-5 {
+  animation: pulse-whatsapp 2.6s infinite ease-in-out;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.fixed.bottom-5.left-5:hover {
+  transform: scale(1.12);
+  filter: brightness(1.05);
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.35s ease-out both;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.skeleton {
+  background: linear-gradient(90deg, rgba(247, 200, 216, 0.25) 25%, rgba(255, 255, 255, 0.7) 50%, rgba(247, 200, 216, 0.25) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite linear;
+}
