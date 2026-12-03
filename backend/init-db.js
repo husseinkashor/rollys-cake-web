@@ -10,10 +10,10 @@ const __dirname = path.dirname(__filename);
 dotenv.config({ path: path.join(__dirname, ".env") });
 
 async function initDb() {
-  const host = process.env.DB_HOST || "localhost";
-  const port = parseInt(process.env.DB_PORT || "3306", 10);
-  const user = process.env.DB_USER || "root";
-  const password = process.env.DB_PASSWORD || "";
+  const host = process.env.DB_HOST || process.env.MYSQLHOST || "localhost";
+  const port = parseInt(process.env.DB_PORT || process.env.MYSQLPORT || "3306", 10);
+  const user = process.env.DB_USER || process.env.MYSQLUSER || "root";
+  const password = process.env.DB_PASSWORD || process.env.MYSQLPASSWORD || "";
   const databaseName = process.env.DB_NAME || "rollys_cake_db";
 
   console.log("--------------------------------------------------");
